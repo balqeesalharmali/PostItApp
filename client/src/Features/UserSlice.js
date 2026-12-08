@@ -1,29 +1,138 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { UsersData } from "../Exampledata";
-const initialState ={value:UsersData};
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
+const initialState ={
+users:{},
+isLoading:false,
+isSuccess:false,
+isError:false,
+};
+export const registerUser =createAsyncThunk("users/registerUser",
+    async(userData)=>
+    {
+        try{
+            const response = await axios.post("http://localhost:3001/registerUser",{
+                name:userData.name,
+                email:userData.email,
+                password:userData.password,
+            });
+            console.log(response);
+            const user = response.data.user;
+            return user;
+        }catch(error){
+            console.log(error);
+
+        }
+    }
+    
+);
+
+export const login=createAsyncThunk("users/login", async(userData)=>
+{
+    try{
+        const response= await axios.post("http://localhost:3001/login",
+            {
+                email:userData.email,
+                password:userData.password,
+
+            }
+        );
+        const user=response.data.user;
+        console.log(response);
+        return user;
+
+    }catch(error){
+        const err="invalid credintials";
+        alert(err);
+        throw new Error(err);
+
+    }
+});
+
+export const logout=createAsyncThunk("/users/logout",async()=>{
+    try{
+        const response= await axios.post("http://localhost:3001/logout");
+    }catch(error){
+
+    }
+});
+
+
+export const updateUserProfile = createAsyncThunk(
+    "user/updateUserProfile", async(userData,thunkAPI)=>{
+        try{
+            const response = await axios.put(
+                `http://localhost:3001/updateUserProfile/${userData.email}`,
+                userData                    
+
+            );
+            return response.data.user || response.data;
+        }catch(error){
+            return thunkAPI.rejectWithValue(
+            error.response?.data?.message || error.message
+        );
+        }
+    }
+);
+
 export const userSlic = createSlice({
 name:"users",
 initialState,
 reducers:{
-    addUser:(state,action)=>
-    {
-        state.value.push(action.payload);
+    
+},
 
+    extraReducers:(builder)=>{
+        builder
+        .addCase(registerUser.pending,(state)=>{
+            state.isLoading=true;
+        })
+         .addCase(registerUser.fulfilled,(state,action)=>{
+            state.isLoading=true;
+            state.users = action.payload;
+        })
+         .addCase(registerUser.rejected,(state)=>{
+            state.isLoading=false;
+        })
+
+        .addCase(login.pending,(state)=>{
+            state.isLoading = true;
+        })
+
+        .addCase(login.fulfilled, (state, action)=>{
+            state.users=action.payload;
+            state.isLoading=false;
+            state.isSuccess=true;
+        })
+        
+        .addCase(login.rejected, (state)=>{
+            state.isLoading=false;
+            state.isError=true;
+        })
+
+        .addCase(logout.pending,(state)=>{
+            state.isLoading = true;
+        })
+        .addCase(logout.fulfilled, (state)=>{
+            state.users = {};
+            state.isLoading = false;
+            state.isSuccess = false;
+        })
+        .addCase(logout.rejected, (state)=>{
+            state.isLoading = false;
+            state.isError = true;
+        })
+        .addCase(updateUserProfile.pending,(state)=>{
+            state.isLoading=true;
+        })
+        .addCase(updateUserProfile.fulfilled,(state,action)=>{
+            state.users = action.payload;
+            state.isLoading=false;
+        })
+        .addCase(updateUserProfile.rejected,(state)=>{
+            state.isLoading=false;
+            state.isError = true;
+        });
     },
-    deleteUser:(state,action)=>
-    {
-        state.value=state.value.filter((user)=>user.email !==action.payload);
-    },
-    updateUser:(state,action)=>
-    {state.value.map((user)=>{
-        if(user.email===action.payload.email){
-            user.name=action.payload.name;
-            user.password=action.payload.name;
-        }});
-    },
-}
 });
-export const{addUser}=userSlic.actions;
-export const{deleteUser}=userSlic.actions;
-export const{updateUser}=userSlic.actions;
+
 export default userSlic.reducer;

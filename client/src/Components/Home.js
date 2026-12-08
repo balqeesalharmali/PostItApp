@@ -3,8 +3,20 @@ import Posts from "./Posts";
 import SharePosts from "./SharePost";
 import User from "./User";
 import { Container, Row, Col } from "reactstrap"; //import the Reactstrap Components
-
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router";
+import { useEffect } from "react";
 const Home = () => {
+      const email=useSelector((state)=>state.users.users.email);
+      const navigate=useNavigate();
+
+      useEffect(()=>
+        {
+          if(!email){
+            navigate("/login");
+          }
+            
+      },[email]);
   return (
     <>
       <Container>

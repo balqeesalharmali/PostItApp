@@ -5,9 +5,8 @@ import{yupResolver} from "@hookform/resolvers/yup";
 import {useSelector,useDispatch} from "react-redux";
 import { useState } from "react";
 import{Link} from "react-router-dom";
-import { addUser ,deleteUser} from "../Features/UserSlice";
-import UpdateUser from "./UpdateUser";
-
+import { addUser ,deleteUser, registerUser} from "../Features/UserSlice";
+import { useNavigate } from "react-router-dom";
 const Register = () => {
 
 const[name,setname] = useState("");
@@ -16,6 +15,8 @@ const[password,setepassword] = useState("");
 const[confirmPassword,setconfirmPassword] = useState("");
 
 const dispatch = useDispatch();
+const navigate = useNavigate();
+
 
 const {register,
   handleSubmit,
@@ -32,20 +33,17 @@ const onSubmitFunc = (data)=>{
       email:data.email,
       password:data.password,
     }
-    dispatch(addUser(userData));
+    dispatch(registerUser(userData));
   console.log('Form Data',data);
-  alert('Vlaidation all good!')
+  alert('inserted successfully');
+  navigate("/login");
   }
   catch(error){
     console.log("Error.")
   }
 }
 
-const handledelete = (email=>
-    {
-    dispatch(deleteUser(email));
-    }
-);
+
 
 
 
@@ -109,30 +107,7 @@ const userList = useSelector((state)=>state.users.value)
     </Form>
     </Col>
     </Row>
-    <Row>
-      <Col md={6}>
-      <table border={1}>
-        <tbody>
-          {userList.map((user)=>
-          <tr>
-            <td>{user.name}</td>
-            <td>{user.email}</td>
-            <td>{user.password}</td>
-            <td>{user.confirmPassword}</td>
-            <td><Button className="button" color='danger' onClick={()=>handledelete(user.email)}>Delete</Button></td>
-            <td>
-              <Link to={`/update/${user.email}/${user.name}/${user.password}`}
-              element={<UpdateUser/>}>
-              <Button className="button" color='primary'>Update</Button>
-              </Link>
-              </td>
-          </tr>
-          )}
-          
-        </tbody>
-        </table>
-      </Col>
-    </Row>
+    
     </Container>
   );
 };

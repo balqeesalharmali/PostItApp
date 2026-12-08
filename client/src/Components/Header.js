@@ -1,7 +1,18 @@
 import { Container, Nav,NavItem,NavLink,Navbar } from "reactstrap";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../Images/logo-t.png";
+import { useDispatch } from "react-redux";
+import { logout } from "../Features/UserSlice";
 const Header = () => {
+  const dispatch=useDispatch();
+  const navigate=useNavigate();
+
+  const handleLogout = async()=>{
+    dispatch(logout());
+
+    await new Promise((resolve)=>setTimeout(resolve,100));
+    navigate("/");
+  };
 
   return (
 
@@ -30,7 +41,8 @@ const Header = () => {
 
               <NavItem>
                 <NavLink href='#'>
-                  Logout
+                  <Link onClick={handleLogout}>
+                  Logout</Link>
                 </NavLink>
               </NavItem>
             </Nav>

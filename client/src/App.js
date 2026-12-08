@@ -6,32 +6,39 @@ import Login from "./Components/Login";
 import Profile from "./Components/Profile";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Container,Row, Column, Form } from "reactstrap";
-import UpdateUser from "./Components/UpdateUser";
 import{BrowserRouter as Router,Routes,Route} from 'react-router-dom';
 import Register from "./Components/Register";
-import Register2 from "./Components/Register2";
+import {  Navigate } from "react-router-dom";
+//conditional rendering
+import { useSelector } from "react-redux";
 const App = () => {
+ 
+    const email = useSelector((state) => state.users.users.email);
   return (
     <>
     <Container>
       <Router>
-      <Row>
+      <Row>        
+        {email ?(<>
           <Header/>
+        </>):null}
+          
       </Row>
       
       <Row className="main">
           <Routes>
-            <Route path='/' element={<Home/>}></Route>
+            <Route path='/' element={email ?<Home/>:<Navigate to="/login"/>}></Route>
             <Route path='/login' element={<Login/>}></Route>
             <Route path='/profile' element={<Profile/>}></Route>
             <Route path='/register' element={<Register/>}></Route>
-            <Route path='/register2' element={<Register2/>}></Route>
-            <Route path='/update/:user_email/:user_name/:user_password' element={<UpdateUser/>}></Route>
           </Routes>
       </Row>
       
-      <Row>
+      <Row>        
+        {email ?(<>
           <Footer/>
+        </>):null}
+          
       </Row>
       </Router>
     </Container>

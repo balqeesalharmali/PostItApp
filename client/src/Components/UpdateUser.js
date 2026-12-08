@@ -4,7 +4,7 @@ import{useForm} from "react-hook-form";
 import{yupResolver} from "@hookform/resolvers/yup";
 import {useSelector,useDispatch} from "react-redux";
 import { useState } from "react";
-import { updateUser } from "../Features/UserSlice";
+
 import { useParams,Link } from "react-router-dom";
 
 const UpdateUser =()=>{
@@ -31,7 +31,7 @@ const handleUpdate=(data)=>{
       email:data.email,
       password:data.password,
     }
-    dispatch(updateUser(userData));
+    
     alert('profile updated!')
 }
 
